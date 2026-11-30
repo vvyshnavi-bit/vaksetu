@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaksetu — Voice to Written Action</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">V</div>
+        <div>
+          <h1>Vaksetu</h1>
+          <p class="subtitle">Speak your request. Get a ready-to-send draft.</p>
+        </div>
+      </div>
+      <div id="serverStatus" class="status-pill status-checking" title="Local backend connection status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="serverStatusText">Checking...</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Global Error Banner -->
+      <div id="errorBanner" class="alert alert-error hidden" role="alert" aria-live="polite">
+        <div class="alert-body">
+          <strong id="errorTitle">Something needs attention</strong>
+          <p id="errorMessage"></p>
+        </div>
+        <button id="dismissErrorBtn" type="button" class="icon-close" aria-label="Dismiss error">&times;</button>
+      </div>
+
+      <!-- Voice & Text Input Card -->
+      <section class="card input-card" aria-labelledby="inputSectionTitle">
+        <div class="card-top-row">
+          <h2 id="inputSectionTitle" class="section-title">1. Speak or Type Your Request</h2>
+          <label class="lang-picker" for="languageSelect">
+            <span class="sr-only">Speech language</span>
+            <select id="languageSelect" aria-label="Voice recognition language">
+              <option value="en-IN" selected>English (India)</option>
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+              <option value="en-US">English (US)</option>
+              <option value="ta-IN">Tamil (தமிழ்)</option>
+              <option value="te-IN">Telugu (తెలుగు)</option>
+              <option value="mr-IN">Marathi (मराठी)</option>
+              <option value="bn-IN">Bengali (বাংলা)</option>
+              <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Microphone Control -->
+        <div class="voice-stage">
+          <button
+            id="micButton"
+            type="button"
+            class="mic-btn"
+            aria-pressed="false"
+            aria-label="Start voice input"
+          >
+            <span class="mic-ring" aria-hidden="true"></span>
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
+          </button>
+          <p id="micStatus" class="mic-status">Tap microphone to speak</p>
+          <p id="interimTranscript" class="interim-text hidden" aria-live="polite"></p>
+        </div>
+
+        <!-- Text Input Fallback -->
+        <div class="field-group">
+          <div class="field-header">
+            <label for="requestInput">Your request (edit voice text or type directly)</label>
+            <span id="charCount" class="char-count">0 / 2000</span>
+          </div>
+          <textarea
+            id="requestInput"
+            rows="4"
+            maxlength="2000"
+            placeholder="Example: Please write a leave message to my manager for tomorrow because I have a fever..."
+          ></textarea>
+        </div>
+
+        <!-- Quick Example Prompts -->
+        <div class="examples-row" aria-label="Sample requests">
+          <span class="examples-label">Try an example:</span>
+          <button type="button" class="chip-btn" data-sample="Write a leave message to my manager for tomorrow because I have a fever">Leave message</button>
+          <button type="button" class="chip-btn" data-sample="Draft a complaint about irregular water supply in our street since Monday">Water complaint</button>
+          <button type="button" class="chip-btn" data-sample="Send a polite payment reminder for Rs 2500 pending since last week">Payment reminder</button>
+          <button type="button" class="chip-btn" data-sample="Make a grocery list for rice, dal, milk, tomatoes, onions and cooking oil">Grocery list</button>
+        </div>
+
+        <!-- Output Format Selector -->
+        <div class="format-group">
+          <span class="format-label">Output style:</span>
+          <div class="format-pills" role="radiogroup" aria-label="Output format">
+            <button type="button" class="format-pill active" data-format="auto" aria-checked="true" role="radio">Auto</button>
+            <button type="button" class="format-pill" data-format="message" aria-checked="false" role="radio">WhatsApp / SMS</button>
+            <button type="button" class="format-pill" data-format="formal" aria-checked="false" role="radio">Formal Letter</button>
+            <button type="button" class="format-pill" data-format="checklist" aria-checked="false" role="radio">Checklist</button>
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="action-row">
+          <button id="generateBtn" type="button" class="btn btn-primary">
+            Generate Written Output
+          </button>
+          <button id="clearBtn" type="button" class="btn btn-secondary">
+            Clear
+          </button>
+        </div>
+      </section>
+
+      <!-- Generated Output Card -->
+      <section id="outputCard" class="card output-card hidden" aria-labelledby="outputTitle" aria-live="polite">
+        <div class="output-header">
+          <div>
+            <span id="outputCategory" class="category-badge">Smart Draft</span>
+            <h2 id="outputTitle" class="section-title">2. Ready-to-Use Output</h2>
+          </div>
+          <button id="copyBtn" type="button" class="btn btn-copy">
+            Copy Output
+          </button>
+        </div>
+
+        <div id="outputDisplay" class="output-box" tabindex="0"></div>
+
+        <ul id="outputTips" class="tips-list hidden"></ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Vaksetu MVP &middot; Runs 100% locally with no API keys required</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

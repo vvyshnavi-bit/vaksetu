@@ -1,0 +1,3 @@
+@echo off
+echo Starting Vaksetu at http://localhost:8080 ...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0backend\server.ps1" -Port 8080
