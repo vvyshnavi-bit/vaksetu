@@ -1,0 +1,11 @@
+# Scratch and test files
+brain/
+scratch/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker build cache
+.dockerignore

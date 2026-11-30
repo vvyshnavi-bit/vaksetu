@@ -1,0 +1,767 @@
+{
+  "metadata": {
+    "name": "Vaksetu Civic Assistance Demonstration Database",
+    "version": "1.0.0",
+    "disclaimer": "Demonstration dataset for the Vaksetu hackathon MVP. Links marked as Verified Official Portal point to authentic public Indian government websites. Eligibility summaries, common rejection causes, local authority routing, and step-by-step plans are structured demonstration guidance. Vaksetu does not connect to private government databases or check real-time personal application status."
+  },
+  "categories": [
+    {
+      "id": "student_services",
+      "code": "A",
+      "name": "Student Services",
+      "description": "Scholarships, rejection troubleshooting, fee reimbursement, and education certificates.",
+      "examples": [
+        "My scholarship application was rejected. I am a second-year college student from Andhra Pradesh. I don't know why it was rejected.",
+        "How do I apply for post-matric scholarship or check fee reimbursement eligibility?"
+      ]
+    },
+    {
+      "id": "government_schemes",
+      "code": "B",
+      "name": "Government Schemes",
+      "description": "Pension schemes, ration cards, housing, farmer welfare, and women & child support.",
+      "examples": [
+        "My PM-KISAN installment stopped after e-KYC. What documents do I need?",
+        "How can a senior citizen apply for old-age pension or fix a ration card issue?"
+      ]
+    },
+    {
+      "id": "civic_services",
+      "code": "C",
+      "name": "Civic Services",
+      "description": "Birth, death, caste, and income certificates, plus delayed or rejected applications.",
+      "examples": [
+        "My income certificate application has been pending for 3 weeks. How do I escalate?",
+        "How do I correct a spelling mistake in a birth certificate?"
+      ]
+    },
+    {
+      "id": "public_infrastructure",
+      "code": "D",
+      "name": "Public Infrastructure",
+      "description": "Water supply outages, damaged roads, potholes, broken streetlights, drainage, and waste.",
+      "examples": [
+        "There has been no water supply in my locality for three days. What should I do?",
+        "Streetlights are broken and drainage is overflowing near our ward road."
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "ap-jnanabhumi-scholarship",
+      "categoryId": "student_services",
+      "title": "Andhra Pradesh College Scholarship & Fee Reimbursement (Jnanabhumi / JVD)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "Andhra Pradesh",
+      "keywords": [
+        "scholarship", "rejected", "rejection", "andhra pradesh", "andhra", "ap",
+        "jnanabhumi", "jvd", "vasathi", "vidya deevena", "college", "second-year",
+        "second year", "fee reimbursement", "student", "post matric", "post-matric"
+      ],
+      "department": "Social Welfare / BC / Tribal / Minority Welfare Department & AP Jnanabhumi Cell (State Level)",
+      "eligibility": [
+        "Permanent resident student of Andhra Pradesh enrolled in an eligible post-matric or degree/professional college course.",
+        "Annual family income within notified state scheme limits (verified via valid Income Certificate / Rice Card).",
+        "Minimum 75% attendance requirement for fee reimbursement / scholarship renewal.",
+        "Active bank account seeded with Aadhaar (NPCI mapper active)."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card (student and parent/mother as required by scheme)",
+        "Aadhaar-seeded Bank Passbook (verify NPCI mapping at your bank branch)",
+        "Valid Caste / EWS Certificate and Income Certificate (or Rice Card details)",
+        "Previous Academic Year Marks Memo / Promotion Proof (for 2nd-year renewal)",
+        "College Bonafide Certificate & Attendance Record (>= 75%)",
+        "Application Acknowledgement / Student ID and portal rejection screenshot"
+      ],
+      "applicationProcedure": [
+        "Log in to the Jnanabhumi student portal using your Aadhaar/Application ID to inspect the exact status remark.",
+        "Verify whether your college has completed Principal / Institute-level verification and biometric authentication.",
+        "Confirm at your bank branch that your Aadhaar is seeded for DBT (NPCI status Active)."
+      ],
+      "commonRejectionReasons": [
+        "Bank account not seeded with Aadhaar / NPCI DBT mapping inactive (very common).",
+        "Attendance recorded below 75% or college failed to submit/verify attendance in time.",
+        "Mismatch in student name, date of birth, or caste/income details between Aadhaar and college records.",
+        "Expired or invalid Income / Caste certificate or Rice Card validation issue.",
+        "Duplicate scholarship application submitted across both State (Jnanabhumi) and Central (NSP) portals.",
+        "Ineligible course category or management/NRI quota seat exclusion."
+      ],
+      "resolutionSteps": [
+        "Log in to the official Jnanabhumi portal and note the exact rejection reason code/remark shown under Application Status (Vaksetu cannot access your private account).",
+        "Meet your College Scholarship Nodal Officer / Principal office with your application printout and ask whether the block was at Institute level or Welfare Department level.",
+        "Visit your bank branch and ask them to check and activate Aadhaar-NPCI DBT seeding if the remark mentions bank/NPCI failure.",
+        "If income, caste, or Rice Card mapping failed, submit a correction request through your nearest Village/Ward Secretariat (Grama/Ward Sachivalayam) with original certificates.",
+        "Submit a written appeal/re-verification request with supporting documents before the grievance window closes."
+      ],
+      "grievanceProcedure": [
+        "Step 1: College Scholarship Cell / Principal Office — request institute-level re-verification or correction forwarding.",
+        "Step 2: Grama / Ward Sachivalayam (Education & Welfare Assistant) — raise a correction/grievance ticket for household, income, or Rice Card mismatches.",
+        "Step 3: District Welfare Officer (Social / BC / Tribal Welfare) — submit a formal appeal letter with rejection screenshot and documents.",
+        "Step 4: If your scholarship is a Central Sector / NSP scheme, file an online grievance on CPGRAMS (pgportal.gov.in)."
+      ],
+      "officialLinks": [
+        {
+          "label": "Jnanabhumi Portal (Govt. of Andhra Pradesh)",
+          "url": "https://jnanabhumi.ap.gov.in",
+          "verified": true
+        },
+        {
+          "label": "National Scholarship Portal (NSP)",
+          "url": "https://scholarships.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nsp-central-scholarship",
+      "categoryId": "student_services",
+      "title": "National Scholarship Portal (NSP) — Central & State Scholarship Rejection / Discovery",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "scholarship", "nsp", "rejected", "defected", "college", "student", "renewal",
+        "merit", "pre matric", "post matric", "fee reimbursement", "eligibility", "applied"
+      ],
+      "department": "Ministry of Electronics & IT (NSP) / Respective Central or State Nodal Ministry",
+      "eligibility": [
+        "Indian student meeting academic percentage, family income ceiling, and category criteria of the specific Central/UGC/AICTE/State scheme on NSP.",
+        "Must have completed One Time Registration (OTR) and Aadhaar/e-KYC verification.",
+        "Cannot simultaneously receive another central/state scholarship for the same course unless permitted."
+      ],
+      "requiredDocuments": [
+        "NSP Application ID / OTR Number",
+        "Aadhaar Card (with mobile linked for OTP)",
+        "Institute Verification Form / Bonafide Certificate",
+        "Previous Year Marksheet",
+        "Income Certificate & Caste/Disability Certificate (if applicable)",
+        "Aadhaar-seeded Bank Account Details (checked via PFMS)"
+      ],
+      "applicationProcedure": [
+        "Check scheme eligibility and timelines on scholarships.gov.in.",
+        "Complete OTR, fill scheme details, upload clear PDFs, and submit for Institute Nodal Officer (INO) verification."
+      ],
+      "commonRejectionReasons": [
+        "Application marked 'Defective' by Institute Nodal Officer (INO) or District/State Nodal Officer due to blurred or mismatched documents.",
+        "Institute failed to verify the application before the NSP verification deadline.",
+        "PFMS / Bank validation failed because account is closed, dormant, or not Aadhaar-seeded.",
+        "Family income exceeds the scheme threshold or marks percentage is below cutoff."
+      ],
+      "resolutionSteps": [
+        "Sign in at scholarships.gov.in and check whether status says 'Defective' (editable) or 'Rejected' (permanent for cycle).",
+        "If marked 'Defective', re-upload clear corrected documents and immediately ask your college Institute Nodal Officer (INO) to re-verify before the deadline.",
+        "If rejected due to PFMS/bank mismatch, update Aadhaar-bank seeding with your bank and follow NSP bank update instructions if open.",
+        "If wrongly rejected despite meeting all criteria, download the status page and escalate to the District Nodal Officer or via CPGRAMS."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Contact your College/School Institute Nodal Officer (INO).",
+        "Step 2: Contact the State/District Nodal Officer listed under the 'Nodal Officers' directory on scholarships.gov.in.",
+        "Step 3: Lodge a formal grievance on CPGRAMS (pgportal.gov.in) under the relevant Ministry (Education / Social Justice / Minority Affairs / Tribal Affairs)."
+      ],
+      "officialLinks": [
+        {
+          "label": "National Scholarship Portal (NSP)",
+          "url": "https://scholarships.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "student-education-certificates",
+      "categoryId": "student_services",
+      "title": "Education Certificates & Digital Academic Records (Marks Memo, Bonafide, TC)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "certificate", "marksheet", "marks memo", "bonafide", "transfer certificate", "tc",
+        "migration", "degree", "digilocker", "college", "school", "education"
+      ],
+      "department": "Educational Institution / State Board / University Examination Cell / DigiLocker",
+      "eligibility": [
+        "Current or former enrolled student of a recognized school, college, or university."
+      ],
+      "requiredDocuments": [
+        "College/School ID Card or Roll/Registration Number",
+        "Aadhaar Card",
+        "Fee clearance / No-dues slip (if requesting TC or Migration)"
+      ],
+      "applicationProcedure": [
+        "Submit a formal application to your College Administrative Office / Examination Cell.",
+        "Check DigiLocker (digilocker.gov.in) using Aadhaar to download verified digital marksheets and certificates."
+      ],
+      "commonRejectionReasons": [
+        "Pending library or laboratory no-dues clearance.",
+        "Spelling mismatch between admission register and Aadhaar."
+      ],
+      "resolutionSteps": [
+        "Check if your board or university publishes digital certificates on DigiLocker.",
+        "Submit a written request at your college office with roll number and fee receipt.",
+        "If delayed unreasonably, escalate to the Principal / University Registrar or State Higher Education Grievance Portal."
+      ],
+      "grievanceProcedure": [
+        "Step 1: College Office / Exam Cell -> Step 2: Principal / University Student Grievance Redressal Committee (SGRC) -> Step 3: CPGRAMS (for central universities)."
+      ],
+      "officialLinks": [
+        {
+          "label": "DigiLocker Official Portal",
+          "url": "https://www.digilocker.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "social-security-pensions",
+      "categoryId": "government_schemes",
+      "title": "Senior Citizen, Widow & Disability Pension Schemes (NSAP & State Social Pensions)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "pension", "senior citizen", "old age", "widow", "disability", "disabled",
+        "nsap", "elderly", "monthly pension", "life certificate"
+      ],
+      "department": "Ministry of Rural Development (NSAP) / State Social Welfare & Gram Panchayat / ULB",
+      "eligibility": [
+        "Age >= 60 years (old age), or eligible widow / person with severe disability (>= 80% or state threshold).",
+        "Belongs to BPL / eligible low-income household as per state/NSAP norms."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card",
+        "Age Proof / Voter ID / Birth Certificate",
+        "BPL / Ration Card / Income Certificate",
+        "Disability Certificate (UDID) or Spouse Death Certificate (as applicable)",
+        "Aadhaar-linked Bank or Post Office Passbook"
+      ],
+      "applicationProcedure": [
+        "Apply at your Gram Panchayat, Ward/Municipal Office, or State e-District / MeeSeva / CSC center.",
+        "Verify Aadhaar-bank seeding and complete annual life certificate (Jeevan Pramaan / biometric e-KYC) if required."
+      ],
+      "commonRejectionReasons": [
+        "Age mismatch or missing BPL/income eligibility proof.",
+        "Pension stopped due to pending annual e-KYC / Life Certificate or dormant bank account."
+      ],
+      "resolutionSteps": [
+        "Visit your Panchayat Secretary, Ward Secretariat, or nearest CSC to check the sanction/stoppage reason.",
+        "Complete Aadhaar e-KYC or update bank passbook NPCI seeding if payments stopped.",
+        "Re-submit missing proof (death certificate / disability UDID / income proof) or file a grievance."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Gram Panchayat / Municipal Welfare Officer -> Step 2: Block Development Officer (BDO) / Tahsildar -> Step 3: District Collector / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "NSAP National Social Assistance Portal",
+          "url": "https://nsap.nic.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "ration-card-pds",
+      "categoryId": "government_schemes",
+      "title": "Ration Card & Public Distribution System (NFSA / One Nation One Ration Card)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "ration", "ration card", "pds", "food", "rice", "wheat", "nfsa", "ekyc",
+        "dealer", "fair price shop", "member add"
+      ],
+      "department": "Department of Food & Public Distribution / State Civil Supplies Department",
+      "eligibility": [
+        "Resident household meeting state Priority Household (PHH) or Antyodaya Anna Yojana (AAY) criteria."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Cards of all family members",
+        "Passport-size photo of head of family",
+        "Address Proof & Income Certificate",
+        "Existing Ration Card (for member addition/correction)"
+      ],
+      "applicationProcedure": [
+        "Submit new card or member-update request via your State Food & Civil Supplies portal, CSC, or Grama/Ward Secretariat.",
+        "Complete Aadhaar e-KYC at your Fair Price Shop (FPS) if prompted."
+      ],
+      "commonRejectionReasons": [
+        "Member Aadhaar already linked to another ration card.",
+        "Incomplete family e-KYC or household income exceeding state limit."
+      ],
+      "resolutionSteps": [
+        "Check e-KYC completion for every listed family member at your Fair Price Shop.",
+        "If an FPS dealer refuses entitled ration or biometric fails, log a complaint with the District Supply Officer (DSO) or state food portal."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Block/Taluk Food Inspector -> Step 2: District Supply Officer (DSO) -> Step 3: State Food Commission / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "National Food Security Portal (NFSA)",
+          "url": "https://nfsa.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "housing-pmay",
+      "categoryId": "government_schemes",
+      "title": "Housing Assistance — Pradhan Mantri Awas Yojana (PMAY-Urban & PMAY-Gramin)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "housing", "house", "pmay", "awas", "home scheme", "plot", "pucca house", "installment"
+      ],
+      "department": "Ministry of Housing & Urban Affairs (PMAY-U) / Ministry of Rural Development (PMAY-G)",
+      "eligibility": [
+        "Homeless household or living in kutcha/dilapidated dwelling without owning a pucca house anywhere in India.",
+        "Meets EWS/LIG/MIG or SECC/Awaas+ rural priority criteria."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card & Job Card (for PMAY-G)",
+        "Income Certificate & Land/Plot Document (for BLC)",
+        "Bank Passbook (Aadhaar-seeded)"
+      ],
+      "applicationProcedure": [
+        "Apply via Urban Local Body / CSC (PMAY-U) or Gram Panchayat / Block office (PMAY-G)."
+      ],
+      "commonRejectionReasons": [
+        "Existing pucca house owned by family member in records.",
+        "Pending geo-tagging of construction stage or bank account mismatch."
+      ],
+      "resolutionSteps": [
+        "Check beneficiary list and geo-tag inspection status at your Municipality or Gram Panchayat office.",
+        "Ensure bank account is Aadhaar-seeded and construction stage photo is uploaded by the field verifier."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Municipal Housing Cell / Gram Panchayat -> Step 2: District Urban Development Agency / Zilla Parishad -> Step 3: CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "PMAY-Urban Official Portal",
+          "url": "https://pmaymis.gov.in",
+          "verified": true
+        },
+        {
+          "label": "PMAY-Gramin Official Portal",
+          "url": "https://pmayg.nic.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "farmer-welfare-pmkisan",
+      "categoryId": "government_schemes",
+      "title": "Farmer Welfare — PM-KISAN Samman Nidhi & Agricultural Support",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "farmer", "kisan", "pm kisan", "pm-kisan", "installment", "land seeding",
+        "ekyc", "agriculture", "crop", "farming"
+      ],
+      "department": "Department of Agriculture & Farmers Welfare / State Revenue & Agriculture Office",
+      "eligibility": [
+        "Landholding farmer family with cultivable land recorded in state land records (subject to scheme exclusion criteria)."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card (with OTP/biometric e-KYC completed)",
+        "Land Ownership Records (Khatauni / Patta / Passbook)",
+        "Aadhaar-seeded Bank Account (NPCI DBT active)"
+      ],
+      "applicationProcedure": [
+        "Register via pmkisan.gov.in ('New Farmer Registration') or local CSC / Patwari / Village Revenue Officer."
+      ],
+      "commonRejectionReasons": [
+        "e-KYC status showing 'No'.",
+        "Land Seeding showing 'No' (revenue verification pending).",
+        "Aadhaar Bank Account Seeding Status showing 'No'."
+      ],
+      "resolutionSteps": [
+        "Check 'Know Your Status' on pmkisan.gov.in to see which of the 3 checks (e-KYC, Land Seeding, Aadhaar Seeding) says 'No'.",
+        "If e-KYC is pending, complete it via OTP on pmkisan.gov.in or biometric at a CSC.",
+        "If Land Seeding says 'No', submit land record copies to your local Patwari / Mandal Revenue Officer / Agriculture Officer.",
+        "If Bank Seeding says 'No', ask your bank to link Aadhaar with NPCI DBT."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Village Agriculture Assistant / Patwari -> Step 2: District Agriculture Officer (PM-KISAN Nodal Officer) -> Step 3: PM-KISAN Helpdesk / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "PM-KISAN Official Portal",
+          "url": "https://pmkisan.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "women-child-welfare",
+      "categoryId": "government_schemes",
+      "title": "Women & Child Welfare Schemes (Maternity Benefit / Anganwadi / Women Support)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "women", "woman", "mother", "pregnant", "maternity", "pmmvy", "child",
+        "girl", "anganwadi", "mahila", "ladli", "widow"
+      ],
+      "department": "Ministry of Women & Child Development / State WCD & ICDS (Anganwadi) Office",
+      "eligibility": [
+        "Pregnant/lactating women, adolescent girls, or eligible women beneficiaries registered at local Anganwadi / State WCD portals."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card",
+        "MCP (Mother & Child Protection) Card (for maternity schemes)",
+        "Aadhaar-seeded Bank Account",
+        "Income / Residence Proof if required by state scheme"
+      ],
+      "applicationProcedure": [
+        "Register through your nearest Anganwadi Centre / ASHA worker or State WCD portal."
+      ],
+      "commonRejectionReasons": [
+        "Delayed MCP registration or missing ANC checkup entry.",
+        "Bank account not seeded with Aadhaar or name mismatch."
+      ],
+      "resolutionSteps": [
+        "Verify your registration and health checkup entries with your local Anganwadi Worker / Supervisor.",
+        "Confirm bank account Aadhaar-DBT seeding."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Anganwadi Supervisor / CDPO (Child Development Project Officer) -> Step 2: District WCD Officer -> Step 3: CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "Ministry of Women & Child Development",
+          "url": "https://wcd.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "birth-death-certificate",
+      "categoryId": "civic_services",
+      "title": "Birth & Death Certificate Registration and Corrections",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "birth certificate", "death certificate", "birth", "death", "registration",
+        "name correction", "hospital record", "crs"
+      ],
+      "department": "Registrar of Births & Deaths (Municipality / Gram Panchayat / CRS)",
+      "eligibility": [
+        "Any birth or death occurring in India (hospital or home event) registered within local jurisdiction."
+      ],
+      "requiredDocuments": [
+        "Hospital Birth/Death Summary or Medical Certificate",
+        "Parents' / Informant's Aadhaar Card & Address Proof",
+        "Affidavit & SDM/Magistrate Order (only if delayed beyond 1 year)"
+      ],
+      "applicationProcedure": [
+        "Within 21 days: Hospital or family registers free of cost with the local Municipal Registrar / Gram Panchayat on CRS.",
+        "After 1 year delay: Obtain a Non-Availability Certificate and SDM/Executive Magistrate order before registration."
+      ],
+      "commonRejectionReasons": [
+        "Incorrect spelling in hospital discharge slip not supported by affidavit.",
+        "Delayed registration submitted without SDM order."
+      ],
+      "resolutionSteps": [
+        "Collect the hospital registration slip and apply at your Municipality / Gram Panchayat / State e-District portal.",
+        "For spelling or child-name addition, submit a correction application with parents' ID and affidavit to the local Registrar."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Local Registrar (Municipality / Panchayat) -> Step 2: District Registrar (Chief Medical Officer / Collectorate) -> Step 3: State e-District / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "Civil Registration System (CRS India)",
+          "url": "https://dc.crsorgi.gov.in",
+          "verified": true
+        },
+        {
+          "label": "DigiLocker Official Portal",
+          "url": "https://www.digilocker.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "caste-income-certificate",
+      "categoryId": "civic_services",
+      "title": "Caste, Income & Residence Certificates (e-District / MeeSeva / Tehsil)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "caste certificate", "income certificate", "ews", "domicile", "residence certificate",
+        "tehsildar", "mro", "meeseva", "edistrict", "e-district", "revenue"
+      ],
+      "department": "State Revenue Department (Tehsildar / Mandal Revenue Officer / e-District / CSC)",
+      "eligibility": [
+        "Resident citizen applying for caste, family income, EWS, or domicile verification."
+      ],
+      "requiredDocuments": [
+        "Aadhaar Card & Passport Photo",
+        "Ration Card / Electricity Bill / Residence Proof",
+        "Salary Slip / Self-declaration Affidavit of family income (for Income Certificate)",
+        "Parent's or relative's Caste Proof / School TC (for Caste Certificate)"
+      ],
+      "applicationProcedure": [
+        "Apply online through your State e-District / MeeSeva / Seva Sindhu portal or nearest CSC.",
+        "Track field verification by the Village Revenue Officer (VRO) / Lekhpal before Tehsildar approval."
+      ],
+      "commonRejectionReasons": [
+        "Missing self-declaration affidavit or unclear uploaded scans.",
+        "Applicant unavailable during local VRO/Lekhpal field verification.",
+        "Jurisdiction mismatch (applied in wrong Tehsil/Mandal)."
+      ],
+      "resolutionSteps": [
+        "Check your application acknowledgement number on your State e-District / MeeSeva portal.",
+        "Contact your local Village Revenue Officer (VRO) / Patwari with original documents to complete field enquiry.",
+        "If rejected for unclear documents, re-apply with clear PDF scans and signed affidavit."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Tehsildar / MRO Office -> Step 2: Sub-Divisional Magistrate (SDM / RDO) -> Step 3: District Collector Grievance Cell / State Service Guarantee Portal."
+      ],
+      "officialLinks": [
+        {
+          "label": "National Government Services Portal",
+          "url": "https://services.india.gov.in",
+          "verified": true
+        },
+        {
+          "label": "DigiLocker Official Portal",
+          "url": "https://www.digilocker.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "delayed-rejected-application",
+      "categoryId": "civic_services",
+      "title": "Delayed or Unexplained Rejected Government Applications (Appeal & RTI)",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "delayed", "delay", "pending", "stuck", "rejected", "application status",
+        "grievance", "appeal", "rti", "no response", "months", "weeks"
+      ],
+      "department": "Concerned State/Central Department & Public Grievance / RTI Cell",
+      "eligibility": [
+        "Any citizen whose valid public service application has exceeded the published Citizen Charter / Right to Service timeline or was rejected without a clear reason."
+      ],
+      "requiredDocuments": [
+        "Application / Acknowledgement Number & Submission Date",
+        "Copy of Submitted Application & Supporting Documents",
+        "Screenshot of 'Pending' or 'Rejected' Portal Status"
+      ],
+      "applicationProcedure": [
+        "Check the state Right to Public Services / Citizen Charter timeline for your service.",
+        "File an online grievance attaching your acknowledgement receipt before submitting an RTI if needed."
+      ],
+      "commonRejectionReasons": [
+        "Officer marked 'Incomplete' without notifying applicant.",
+        "File stuck at field-level verification queue."
+      ],
+      "resolutionSteps": [
+        "Keep your acknowledgement number and submission date ready.",
+        "File a structured grievance on your State Public Grievance Portal or CPGRAMS (for central ministries/schemes).",
+        "If no written reason for rejection/delay is given after 15-30 days, file a low-cost RTI on rtionline.gov.in (for central bodies) asking for the exact file noting and reason."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Issuing Office / Nodal Officer -> Step 2: District Grievance Redressal Officer / Appellate Authority under Right to Service Act -> Step 3: CPGRAMS (pgportal.gov.in) or RTI."
+      ],
+      "officialLinks": [
+        {
+          "label": "CPGRAMS Public Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        },
+        {
+          "label": "RTI Online Portal (Central)",
+          "url": "https://rtionline.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "water-supply-complaint",
+      "categoryId": "public_infrastructure",
+      "title": "Water Supply Interruption, Low Pressure & Pipeline Leakage Complaint",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "water", "water supply", "no water", "drinking water", "tap", "pipeline",
+        "leakage", "tanker", "contaminated", "days", "locality", "colony", "ward", "municipality"
+      ],
+      "department": "Local Municipal Water Works / Urban Water Board (Urban) or Gram Panchayat / Rural Water Supply (Rural)",
+      "eligibility": [
+        "All residents, households, and localities facing prolonged water outage, low pressure, contaminated supply, or burst pipelines."
+      ],
+      "requiredDocuments": [
+        "Exact Location Details (State, District, City/Village, Ward Number, Street/Landmark)",
+        "Duration of Outage (e.g., 3 days) and whether neighbouring houses are also affected",
+        "Water Connection / Consumer ID or Property Tax ID (if available — not mandatory for street outages)",
+        "Photo/Video of dry tap or leaking main pipeline (optional)"
+      ],
+      "applicationProcedure": [
+        "Identify whether your area falls under a Municipal Corporation/Council, a Metro Water Board, or a Rural Gram Panchayat.",
+        "Register a formal complaint with your Ward Office / Municipal Water Supply Engineering Wing or online State Municipal/PGRS Grievance Portal and save the Ticket/Grievance ID."
+      ],
+      "commonRejectionReasons": [
+        "Complaint closed without resolution because exact street, ward number, or landmark was missing.",
+        "Filed under wrong department (e.g., general sanitation instead of Water Works / Engineering Wing)."
+      ],
+      "resolutionSteps": [
+        "Confirm whether nearby houses on your street also have no water (to distinguish a localized valve/mainline fault from an internal plumbing blockage).",
+        "Register a complaint with your Municipal Water Works / Ward Office (urban) or Gram Panchayat Secretary / Rural Water Supply (RWS) Junior Engineer (rural), giving your street, ward, and outage duration.",
+        "Request an emergency water tanker through the Ward Office / Municipal Control Room if the outage exceeds 48 hours.",
+        "Always note down the Complaint / Ticket Number and date/time of filing.",
+        "If unresolved within 24-48 hours, escalate to the Municipal Commissioner / Executive Engineer (Water Works), District Collector Grievance Cell, or file via CPGRAMS / Jal Jeevan Mission channels."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Ward Water Works Supervisor / Gram Panchayat Secretary -> Save Ticket ID.",
+        "Step 2: Municipal Assistant Engineer / Executive Engineer (Water Supply) or Rural Water Supply (RWS) Block Engineer.",
+        "Step 3: Municipal Commissioner / District Collector Public Grievance Cell / State Grievance Portal.",
+        "Step 4: Escalate online via CPGRAMS (pgportal.gov.in) if state/central urban or rural water scheme works are stalled."
+      ],
+      "localAuthorityExamples": [
+        "Urban Town / City: Municipal Corporation or Municipality — Water Works / Engineering Wing (Ward Office).",
+        "Rural Village: Gram Panchayat Village Water & Sanitation Committee (VWSC) & District Rural Water Supply (RWS) Division.",
+        "Sample Metro Water Boards (Demonstration Reference): Delhi Jal Board (Delhi), BWSSB (Bengaluru), HMWSSB (Hyderabad), CMWSSB / Metrowater (Chennai), BMC Water Works (Mumbai)."
+      ],
+      "officialLinks": [
+        {
+          "label": "Ministry of Housing & Urban Affairs (MoHUA)",
+          "url": "https://mohua.gov.in",
+          "verified": true
+        },
+        {
+          "label": "Jal Jeevan Mission (Rural Water Supply)",
+          "url": "https://jaljeevanmission.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "roads-potholes-drainage",
+      "categoryId": "public_infrastructure",
+      "title": "Damaged Roads, Potholes & Blocked Drainage / Waterlogging",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "road", "roads", "pothole", "potholes", "damaged road", "drain", "drainage",
+        "sewer", "waterlogging", "flooding", "manhole", "overflow"
+      ],
+      "department": "Municipal Engineering / PWD / Storm Water Drain Wing / Gram Panchayat",
+      "eligibility": [
+        "Any citizen reporting unsafe roads, open manholes, potholes, or blocked public drains."
+      ],
+      "requiredDocuments": [
+        "Exact Road Name, Ward/Area, Nearest Landmark, and GPS Pin/Photo",
+        "Note if the hazard poses immediate accident or health risk"
+      ],
+      "applicationProcedure": [
+        "Report to the Ward Engineering Cell / Municipal Grievance Portal (urban) or Gram Panchayat / PWD Sub-Division (rural/highway) with a clear photo."
+      ],
+      "commonRejectionReasons": [
+        "Jurisdiction confusion between Municipal road, State PWD road, and National Highway."
+      ],
+      "resolutionSteps": [
+        "Take a clear daytime photo showing the road/drain hazard and nearby landmark.",
+        "Submit a complaint to your Municipal Corporation / Town Panchayat Ward Office (or PWD for state roads) and note the complaint number.",
+        "For open manholes or severe flooding, mark it 'Urgent Public Safety Hazard' and escalate to the Municipal Commissioner / District Collector if unaddressed within 48 hours."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Ward Junior Engineer / Sanitary Inspector -> Step 2: Executive Engineer (Roads/Drains) -> Step 3: Municipal Commissioner / District Collector / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "Ministry of Housing & Urban Affairs (MoHUA)",
+          "url": "https://mohua.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "streetlights-waste-facilities",
+      "categoryId": "public_infrastructure",
+      "title": "Broken Streetlights, Garbage / Waste Pickup & Public Facility Complaints",
+      "dataLabel": "Demonstration Record + Verified Official Portals",
+      "state": "All India",
+      "keywords": [
+        "streetlight", "streetlights", "street light", "dark", "lamp", "garbage",
+        "waste", "trash", "sanitation", "cleaning", "public toilet", "park"
+      ],
+      "department": "Municipal Electrical Wing (Streetlights) & Municipal Sanitation / Health Wing (Waste)",
+      "eligibility": [
+        "Any resident reporting non-working streetlights, missed garbage collection, or unhygienic public facilities."
+      ],
+      "requiredDocuments": [
+        "Streetlight Pole Number (if painted on pole) or Exact Street / Landmark",
+        "Ward Number and Photo (helpful for garbage/sanitation issues)"
+      ],
+      "applicationProcedure": [
+        "Log the complaint at your Ward Office / Municipal Sanitation or Electrical Wing with pole number or street landmark."
+      ],
+      "commonRejectionReasons": [
+        "Missing pole number or unclear street name causing field team unable to locate the spot."
+      ],
+      "resolutionSteps": [
+        "Note the pole number (for streetlights) or exact street corner (for garbage/waste).",
+        "Register the complaint at your Municipal Ward Office / State Urban Grievance Portal and keep the ticket ID.",
+        "Escalate to the Ward Officer / Municipal Health Officer (sanitation) or Assistant Electrical Engineer (lights) if unresolved after 72 hours."
+      ],
+      "grievanceProcedure": [
+        "Step 1: Ward Sanitary Inspector / Electrical Supervisor -> Step 2: Municipal Commissioner -> Step 3: District Collector / CPGRAMS."
+      ],
+      "officialLinks": [
+        {
+          "label": "Ministry of Housing & Urban Affairs (MoHUA)",
+          "url": "https://mohua.gov.in",
+          "verified": true
+        },
+        {
+          "label": "CPGRAMS Central Grievance Portal",
+          "url": "https://pgportal.gov.in",
+          "verified": true
+        }
+      ]
+    }
+  ]
+}

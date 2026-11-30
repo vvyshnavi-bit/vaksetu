@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vaksetu — Voice to Written Action</title>
+  <title>VAKSETU — Your Voice. Your Rights. Your Solution.</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,8 +12,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">V</div>
         <div>
-          <h1>Vaksetu</h1>
-          <p class="subtitle">Speak your request. Get a ready-to-send draft.</p>
+          <h1>VAKSETU</h1>
+          <p class="tagline">Your Voice. Your Rights. Your Solution.</p>
         </div>
       </div>
       <div id="serverStatus" class="status-pill status-checking" title="Local backend connection status">
@@ -32,21 +32,56 @@
         <button id="dismissErrorBtn" type="button" class="icon-close" aria-label="Dismiss error">&times;</button>
       </div>
 
+      <!-- 4 Core Category Cards -->
+      <section class="card categories-card" aria-labelledby="categoriesTitle">
+        <div class="section-header-row">
+          <div>
+            <h2 id="categoriesTitle" class="section-title">1. Choose a Civic Area (Optional)</h2>
+            <p class="section-subtitle">Select a category or directly explain your problem by voice or text below.</p>
+          </div>
+          <button id="autoCategoryBtn" type="button" class="reset-cat-btn hidden">All Categories (Auto)</button>
+        </div>
+
+        <div id="categoryGrid" class="category-grid" role="radiogroup" aria-label="Civic categories">
+          <button type="button" class="cat-card" data-category="student_services" aria-checked="false" role="radio">
+            <span class="cat-badge">A · Student Services</span>
+            <strong>Scholarships &amp; Education</strong>
+            <span class="cat-desc">Scholarship rejection, eligibility, fee reimbursement, marksheets</span>
+          </button>
+          <button type="button" class="cat-card" data-category="government_schemes" aria-checked="false" role="radio">
+            <span class="cat-badge">B · Government Schemes</span>
+            <strong>Welfare &amp; Entitlements</strong>
+            <span class="cat-desc">Pensions, ration card, PMAY housing, PM-KISAN, women &amp; child</span>
+          </button>
+          <button type="button" class="cat-card" data-category="civic_services" aria-checked="false" role="radio">
+            <span class="cat-badge">C · Civic Services</span>
+            <strong>Certificates &amp; Appeals</strong>
+            <span class="cat-desc">Birth/death, caste/income certificates, delayed applications</span>
+          </button>
+          <button type="button" class="cat-card" data-category="public_infrastructure" aria-checked="false" role="radio">
+            <span class="cat-badge">D · Public Infrastructure</span>
+            <strong>Water, Roads &amp; Civic Issues</strong>
+            <span class="cat-desc">Water outage, potholes, streetlights, drainage, garbage</span>
+          </button>
+        </div>
+        <p id="categoryHint" class="category-hint hidden"></p>
+      </section>
+
       <!-- Voice & Text Input Card -->
       <section class="card input-card" aria-labelledby="inputSectionTitle">
         <div class="card-top-row">
-          <h2 id="inputSectionTitle" class="section-title">1. Speak or Type Your Request</h2>
+          <h2 id="inputSectionTitle" class="section-title">2. Speak or Describe Your Problem</h2>
           <label class="lang-picker" for="languageSelect">
-            <span class="sr-only">Speech language</span>
+            <span class="sr-only">Voice recognition language</span>
             <select id="languageSelect" aria-label="Voice recognition language">
               <option value="en-IN" selected>English (India)</option>
               <option value="hi-IN">Hindi (हिन्दी)</option>
-              <option value="en-US">English (US)</option>
-              <option value="ta-IN">Tamil (தமிழ்)</option>
               <option value="te-IN">Telugu (తెలుగు)</option>
+              <option value="ta-IN">Tamil (தமிழ்)</option>
               <option value="mr-IN">Marathi (मराठी)</option>
               <option value="bn-IN">Bengali (বাংলা)</option>
               <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+              <option value="en-US">English (US)</option>
             </select>
           </label>
         </div>
@@ -74,68 +109,116 @@
         <!-- Text Input Fallback -->
         <div class="field-group">
           <div class="field-header">
-            <label for="requestInput">Your request (edit voice text or type directly)</label>
+            <label for="requestInput">Your problem (spoken text appears here, or type directly)</label>
             <span id="charCount" class="char-count">0 / 2000</span>
           </div>
           <textarea
             id="requestInput"
             rows="4"
             maxlength="2000"
-            placeholder="Example: Please write a leave message to my manager for tomorrow because I have a fever..."
+            placeholder="Example: My scholarship application was rejected. I am a second-year college student from Andhra Pradesh. I don't know why it was rejected."
           ></textarea>
         </div>
 
-        <!-- Quick Example Prompts -->
-        <div class="examples-row" aria-label="Sample requests">
-          <span class="examples-label">Try an example:</span>
-          <button type="button" class="chip-btn" data-sample="Write a leave message to my manager for tomorrow because I have a fever">Leave message</button>
-          <button type="button" class="chip-btn" data-sample="Draft a complaint about irregular water supply in our street since Monday">Water complaint</button>
-          <button type="button" class="chip-btn" data-sample="Send a polite payment reminder for Rs 2500 pending since last week">Payment reminder</button>
-          <button type="button" class="chip-btn" data-sample="Make a grocery list for rice, dal, milk, tomatoes, onions and cooking oil">Grocery list</button>
-        </div>
-
-        <!-- Output Format Selector -->
-        <div class="format-group">
-          <span class="format-label">Output style:</span>
-          <div class="format-pills" role="radiogroup" aria-label="Output format">
-            <button type="button" class="format-pill active" data-format="auto" aria-checked="true" role="radio">Auto</button>
-            <button type="button" class="format-pill" data-format="message" aria-checked="false" role="radio">WhatsApp / SMS</button>
-            <button type="button" class="format-pill" data-format="formal" aria-checked="false" role="radio">Formal Letter</button>
-            <button type="button" class="format-pill" data-format="checklist" aria-checked="false" role="radio">Checklist</button>
-          </div>
+        <!-- Priority Demo & Sample Workflows -->
+        <div class="examples-row" aria-label="Priority demonstration workflows">
+          <span class="examples-label">Try priority demos:</span>
+          <button type="button" class="chip-btn chip-priority" data-category="student_services" data-sample="My scholarship application was rejected. I am a second-year college student from Andhra Pradesh. I don't know why it was rejected.">Demo 1: Scholarship Rejection (AP)</button>
+          <button type="button" class="chip-btn chip-priority" data-category="public_infrastructure" data-sample="There has been no water supply in my locality for three days. What should I do?">Demo 2: Water Supply Outage</button>
+          <button type="button" class="chip-btn" data-category="government_schemes" data-sample="My PM-KISAN installment stopped after e-KYC. What should I check?">PM-KISAN Installment</button>
+          <button type="button" class="chip-btn" data-category="civic_services" data-sample="My caste and income certificate application is pending for 3 weeks. How do I escalate?">Pending Certificate</button>
         </div>
 
         <!-- Primary Actions -->
         <div class="action-row">
-          <button id="generateBtn" type="button" class="btn btn-primary">
-            Generate Written Output
+          <button id="resolveBtn" type="button" class="btn btn-primary">
+            Find Solution &amp; Action Plan
           </button>
           <button id="clearBtn" type="button" class="btn btn-secondary">
             Clear
           </button>
         </div>
+
+        <div id="loadingBar" class="loading-bar hidden" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Searching local civic database &amp; preparing your resolution plan...</span>
+        </div>
       </section>
 
-      <!-- Generated Output Card -->
-      <section id="outputCard" class="card output-card hidden" aria-labelledby="outputTitle" aria-live="polite">
-        <div class="output-header">
-          <div>
-            <span id="outputCategory" class="category-badge">Smart Draft</span>
-            <h2 id="outputTitle" class="section-title">2. Ready-to-Use Output</h2>
+      <!-- Structured Resolution Output Section -->
+      <section id="resultsSection" class="results-stack hidden" aria-live="polite">
+        <!-- Transparency Disclaimer -->
+        <div id="disclaimerBanner" class="notice-banner">
+          <strong>Verified vs. Demonstration Data Notice:</strong>
+          <span id="disclaimerText"></span>
+        </div>
+
+        <!-- Problem Identification + Copy/Share -->
+        <div class="card problem-card">
+          <div class="output-header">
+            <div>
+              <span id="resolvedCategoryBadge" class="category-badge">Civic Service</span>
+              <h2 id="problemSummaryTitle" class="section-title">Problem Identified</h2>
+              <p id="authoritySummary" class="authority-text"></p>
+            </div>
+            <div class="output-actions">
+              <button id="copyBtn" type="button" class="btn btn-copy">Copy Plan</button>
+              <button id="shareBtn" type="button" class="btn btn-share">Share</button>
+            </div>
           </div>
-          <button id="copyBtn" type="button" class="btn btn-copy">
-            Copy Output
+          <p id="shareFeedback" class="share-feedback hidden" role="status"></p>
+        </div>
+
+        <!-- Targeted Follow-up Questions (only when necessary) -->
+        <div id="followUpCard" class="card followup-card hidden">
+          <h3 class="sub-title">Additional Details Needed for Exact Routing</h3>
+          <p class="section-subtitle">Answer what you know below to narrow down the exact local authority or scheme rules:</p>
+          <div id="followUpFields" class="followup-fields"></div>
+          <button id="updatePlanBtn" type="button" class="btn btn-accent">
+            Update Resolution Plan
           </button>
         </div>
 
-        <div id="outputDisplay" class="output-box" tabindex="0"></div>
+        <!-- Action Plan & Required Documents -->
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 class="sub-title">Practical Resolution Steps</h3>
+            <ol id="resolutionStepsList" class="numbered-list"></ol>
+          </div>
+          <div class="card">
+            <h3 class="sub-title">Required Documents &amp; Details</h3>
+            <ul id="requiredDocsList" class="check-list"></ul>
+          </div>
+        </div>
 
-        <ul id="outputTips" class="tips-list hidden"></ul>
+        <!-- Grievance & Escalation Path -->
+        <div class="card">
+          <h3 class="sub-title">Grievance &amp; Escalation Procedure</h3>
+          <ul id="grievanceList" class="plain-list"></ul>
+        </div>
+
+        <!-- Matched Database Records -->
+        <div class="card">
+          <div class="section-header-row">
+            <div>
+              <h3 class="sub-title">Relevant Civic Database Matches</h3>
+              <p class="section-subtitle">Matched from the local structured demonstration database.</p>
+            </div>
+          </div>
+          <div id="matchedRecordsList" class="matches-grid"></div>
+        </div>
+
+        <!-- Verified Official Government Portals -->
+        <div class="card links-card">
+          <h3 class="sub-title">Verified Official Government Links</h3>
+          <p class="section-subtitle">Authentic public portals — always confirm details on the official site.</p>
+          <div id="officialLinksList" class="links-grid"></div>
+        </div>
       </section>
     </main>
 
     <footer class="app-footer">
-      <p>Vaksetu MVP &middot; Runs 100% locally with no API keys required</p>
+      <p>VAKSETU &middot; Voice-First Civic Assistance Platform for India &middot; Runs locally with zero paid APIs</p>
     </footer>
   </div>
 

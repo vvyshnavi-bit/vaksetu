@@ -1,0 +1,13 @@
+services:
+  vaksetu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vaksetu:latest
+    container_name: vaksetu
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - VAKSETU_HOST=0.0.0.0
+    restart: unless-stopped

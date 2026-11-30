@@ -1,139 +1,281 @@
-﻿# Vaksetu Response Generator (Zero-dependency, offline rule + template engine)
-# Transforms spoken or typed requests into structured, ready-to-copy written outputs.
+﻿# Vaksetu Civic Search & Resolution Engine
+# Cross-platform compatible (Windows PowerShell 5.1 & PowerShell 7+ in Linux/Docker).
 
-function Clean-SpokenText {
+$Script:DbCache = $null
+
+function Get-CivicDatabase {
+    if ($null -ne $Script:DbCache) {
+        return $Script:DbCache
+    }
+    $backendDir = Split-Path -Parent $PSCommandPath
+    $rootDir = Split-Path -Parent $backendDir
+    $dbPath = Join-Path (Join-Path $rootDir 'data') 'civic_database.json'
+    if (-not (Test-Path $dbPath -PathType Leaf)) {
+        throw [System.IO.FileNotFoundException]::new("Civic database not found at $dbPath")
+    }
+    $raw = [System.IO.File]::ReadAllText($dbPath, [System.Text.Encoding]::UTF8)
+    $Script:DbCache = $raw | ConvertFrom-Json
+    return $Script:DbCache
+}
+
+function Extract-IndianState {
     param([string]$Text)
 
-    if ([string]::IsNullOrWhiteSpace($Text)) {
-        return ""
-    }
-
-    $cleaned = $Text.Trim()
-    # Collapse repeated whitespace
-    $cleaned = [regex]::Replace($cleaned, '\s+', ' ')
-
-    # Remove common leading conversational filler phrases
-    $fillerPatterns = @(
-        '^(?i)(hey\s+vaksetu|ok\s+vaksetu|hello|hi|please|kindly)\s*,?\s*',
-        '^(?i)(can you|could you|would you|please)\s+(write|draft|create|make|send|generate|prepare|compose)\s+(a|an|me a|me an)?\s*',
-        '^(?i)(i want to|i need to|help me)\s+(write|draft|send|make|compose)\s+(a|an)?\s*'
+    $states = @(
+        'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+        'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+        'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
+        'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+        'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+        'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Puducherry', 'Chandigarh'
     )
-    foreach ($pattern in $fillerPatterns) {
-        $next = [regex]::Replace($cleaned, $pattern, '').Trim()
-        if ($next.Length -ge 3) {
-            $cleaned = $next
+    foreach ($st in $states) {
+        $escaped = [regex]::Escape($st)
+        if ($Text -match "(?i)\b$escaped\b") {
+            return $st
         }
-    }
-
-    # Capitalize first character
-    if ($cleaned.Length -gt 0) {
-        $cleaned = $cleaned.Substring(0, 1).ToUpper() + $cleaned.Substring(1)
-    }
-
-    return $cleaned
-}
-
-function Extract-TimeHint {
-    param([string]$LowerText)
-
-    if ($LowerText -match '\b(today|aaj)\b') { return 'today' }
-    if ($LowerText -match '\b(tomorrow|kal)\b') { return 'tomorrow' }
-    if ($LowerText -match '\b(day after tomorrow|parso)\b') { return 'the day after tomorrow' }
-    if ($LowerText -match '\b(this week|is hafte)\b') { return 'this week' }
-    if ($LowerText -match '\b(next week|agle hafte)\b') { return 'next week' }
-    if ($LowerText -match '\b(\d+\s+days?)\b') { return $Matches[1] }
-    if ($LowerText -match '\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b') {
-        $day = $Matches[1]
-        return ($day.Substring(0,1).ToUpper() + $day.Substring(1))
     }
     return ''
 }
 
-function Extract-AmountHint {
-    param([string]$Text)
-
-    if ($Text -match '(?i)(?:rs\.?|inr|\u20B9)\s*([0-9,]+(?:\.[0-9]{1,2})?)') {
-        return "Rs. $($Matches[1])"
-    }
-    if ($Text -match '(?i)([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:rupees|rs\.?|inr)') {
-        return "Rs. $($Matches[1])"
-    }
-    return ''
-}
-
-function Detect-Intent {
-    param([string]$LowerText)
-
-    if ($LowerText -match '\b(leave|absent|sick|fever|unwell|half[\s-]?day|holiday|chutti|bimar|tabiyat|vacation|off tomorrow|off today)\b') {
-        return 'leave'
-    }
-    if ($LowerText -match '\b(complaint|issue|broken|not working|water supply|electricity|power cut|pothole|garbage|internet|broadband|wifi|network|refund|damaged|delay|paani|bijli|kharab|shikayat)\b') {
-        return 'complaint'
-    }
-    if ($LowerText -match '\b(payment|pay|invoice|bill|rent|fee|fees|dues|pending|reminder|amount|rupees|rs\.?|upi|paisa|udhar|kiraya)\b') {
-        return 'payment'
-    }
-    if ($LowerText -match '\b(meeting|appointment|schedule|reschedule|doctor|clinic|interview|call at|slot|visit|time|baje)\b') {
-        return 'appointment'
-    }
-    if ($LowerText -match '\b(list|grocery|groceries|buy|shopping|checklist|todo|to-do|tasks|items|pack|errands|samaan|sabzi)\b') {
-        return 'checklist'
-    }
-    if ($LowerText -match '\b(late|running late|stuck in traffic|reach in|delayed|on my way|on the way|traffic)\b') {
-        return 'delay'
-    }
-    if ($LowerText -match '\b(thank|thanks|grateful|appreciate|congratulations|congrats|birthday|wish|invite|invitation|dhanyawad)\b') {
-        return 'greeting'
-    }
-    return 'general'
-}
-
-function Split-ListItems {
-    param([string]$Text)
-
-    $body = [regex]::Replace($Text, '(?i)^.*?\b(?:buy|get|bring|list|pack|items|groceries|tasks|for|include|includes)\b\s*:?\s*', '')
-    if ([string]::IsNullOrWhiteSpace($body)) {
-        $body = $Text
-    }
-    $parts = [regex]::Split($body, '\s*(?:,|\band\b|\baur\b|;|\n)\s*') | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-    $items = @()
-    foreach ($p in $parts) {
-        $item = $p.Trim(' ', '.', '-', '*')
-        if ($item.Length -gt 0) {
-            $item = $item.Substring(0, 1).ToUpper() + $item.Substring(1)
-            $items += $item
-        }
-    }
-    return $items
-}
-
-function Format-ChecklistOutput {
+function Extract-ContextDetails {
     param(
-        [string]$Title,
-        [string[]]$Items,
-        [string]$Note
+        [string]$Text,
+        [hashtable]$UserContext
     )
 
-    $lines = @("$Title", "")
-    foreach ($item in $Items) {
-        $lines += "[ ] $item"
+    $lower = $Text.ToLower()
+    $state = ''
+    $district = ''
+    $locality = ''
+    $schemeName = ''
+    $rejectionReason = ''
+    $duration = ''
+
+    if ($null -ne $UserContext) {
+        if ($UserContext['state']) { $state = ([string]$UserContext['state']).Trim() }
+        if ($UserContext['district']) { $district = ([string]$UserContext['district']).Trim() }
+        if ($UserContext['locality']) { $locality = ([string]$UserContext['locality']).Trim() }
+        if ($UserContext['schemeName']) { $schemeName = ([string]$UserContext['schemeName']).Trim() }
+        if ($UserContext['rejectionReason']) { $rejectionReason = ([string]$UserContext['rejectionReason']).Trim() }
     }
-    if (-not [string]::IsNullOrWhiteSpace($Note)) {
-        $lines += ""
-        $lines += "Note: $Note"
+
+    if (-not $state) {
+        $state = Extract-IndianState -Text $Text
     }
-    return ($lines -join "`n")
+
+    if (-not $schemeName) {
+        if ($lower -match '\bjnanabhumi\b|\bjvd\b|\bvidya deevena\b|\bvasathi deevena\b') {
+            $schemeName = 'AP Jnanabhumi (JVD / Post-Matric Scholarship)'
+        } elseif ($lower -match '\bnsp\b|\bnational scholarship\b') {
+            $schemeName = 'National Scholarship Portal (NSP)'
+        } elseif ($lower -match '\bpm[\s-]?kisan\b') {
+            $schemeName = 'PM-KISAN Samman Nidhi'
+        } elseif ($lower -match '\bpmay\b|\bawas yojana\b') {
+            $schemeName = 'Pradhan Mantri Awas Yojana (PMAY)'
+        } elseif ($lower -match '\bnsap\b') {
+            $schemeName = 'NSAP Social Pension'
+        }
+    }
+
+    if (-not $rejectionReason) {
+        if ($lower -match '\b(npci|aadhaar.*bank|bank.*seed|seeding)\b') {
+            $rejectionReason = 'Aadhaar-bank NPCI seeding / DBT mapping issue'
+        } elseif ($lower -match '\battendance\b') {
+            $rejectionReason = 'Attendance percentage below threshold or unverified'
+        } elseif ($lower -match '\b(income|caste)\b.*\b(mismatch|expired|invalid|wrong)\b') {
+            $rejectionReason = 'Income or Caste certificate mismatch / expiry'
+        } elseif ($lower -match '\bdefective\b') {
+            $rejectionReason = 'Application marked Defective by Nodal Officer'
+        }
+    }
+
+    if ($lower -match '\b((?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?))\b') {
+        $duration = $Matches[1]
+    }
+
+    $isSecondYear = ($lower -match '\b(second[\s-]?year|2nd[\s-]?year|renewal)\b')
+    $unknownReason = ($lower -match "(don't know|do not know|not sure|no idea|unknown|why it was rejected|reason not given)")
+
+    return @{
+        state           = $state
+        district        = $district
+        locality        = $locality
+        schemeName      = $schemeName
+        rejectionReason = $rejectionReason
+        duration        = $duration
+        isSecondYear    = $isSecondYear
+        unknownReason   = $unknownReason
+    }
 }
 
-function Invoke-VaksetuGenerate {
+function Search-CivicRecords {
+    param(
+        [object]$Database,
+        [string]$InputText,
+        [string]$Category = 'auto',
+        [hashtable]$Details
+    )
+
+    $combinedQuery = $InputText
+    if ($Details.schemeName) { $combinedQuery += " $($Details.schemeName)" }
+    if ($Details.rejectionReason) { $combinedQuery += " $($Details.rejectionReason)" }
+    if ($Details.state) { $combinedQuery += " $($Details.state)" }
+    $lower = $combinedQuery.ToLower()
+
+    $tokens = [regex]::Matches($lower, '[a-z0-9]+') | ForEach-Object { $_.Value } | Where-Object { $_.Length -ge 3 } | Select-Object -Unique
+
+    $scored = @()
+    foreach ($rec in $Database.records) {
+        $score = 0
+
+        # Keyword matches from database
+        foreach ($kw in $rec.keywords) {
+            $kwLower = ([string]$kw).ToLower()
+            $escaped = [regex]::Escape($kwLower)
+            if ($lower -match "\b$escaped\b") {
+                if ($kwLower.Contains(' ')) {
+                    $score += 14
+                } else {
+                    $score += 9
+                }
+            }
+        }
+
+        # Token overlap with title & department
+        $haystack = "$($rec.title) $($rec.department)".ToLower()
+        foreach ($tok in $tokens) {
+            if ($haystack.Contains($tok)) {
+                $score += 2
+            }
+        }
+
+        # State relevance boost
+        if ($Details.state -and $rec.state -and ($rec.state -ieq $Details.state)) {
+            $score += 18
+        } elseif ($rec.state -eq 'All India' -and $score -gt 0) {
+            $score += 2
+        }
+
+        # Selected category alignment
+        if ($Category -and $Category -ne 'auto') {
+            if ($rec.categoryId -eq $Category) {
+                $score += 6
+            }
+        }
+
+        if ($score -gt 0) {
+            $scored += [pscustomobject]@{
+                record = $rec
+                score  = $score
+            }
+        }
+    }
+
+    $ordered = $scored | Sort-Object -Property score -Descending
+    $results = @($ordered | Select-Object -First 3)
+
+    if ($results.Count -eq 0) {
+        # Fallback within chosen category or general delayed-application record
+        $fallbackPool = if ($Category -and $Category -ne 'auto') {
+            @($Database.records | Where-Object { $_.categoryId -eq $Category } | Select-Object -First 2)
+        } else {
+            @($Database.records | Where-Object { $_.id -eq 'delayed-rejected-application' })
+        }
+        foreach ($fb in $fallbackPool) {
+            $results += [pscustomobject]@{
+                record = $fb
+                score  = 1
+            }
+        }
+    }
+
+    return $results
+}
+
+function Build-FollowUpQuestions {
+    param(
+        [string]$PrimaryRecordId,
+        [string]$CategoryId,
+        [hashtable]$Details
+    )
+
+    $questions = @()
+
+    if ($PrimaryRecordId -match 'scholarship') {
+        if (-not $Details.state) {
+            $questions += @{
+                id          = 'state'
+                label       = 'Which state is your college or school located in?'
+                placeholder = 'e.g., Andhra Pradesh, Telangana, Maharashtra'
+            }
+        }
+        if (-not $Details.schemeName) {
+            $questions += @{
+                id          = 'schemeName'
+                label       = 'Which scholarship scheme did you apply under?'
+                placeholder = 'e.g., AP Jnanabhumi / JVD, NSP Central Scholarship, State Post-Matric'
+            }
+        }
+        if (-not $Details.rejectionReason) {
+            $questions += @{
+                id          = 'rejectionReason'
+                label       = 'What rejection remark appears on your portal login (if visible)?'
+                placeholder = 'e.g., Bank NPCI not seeded, attendance <75%, or "Not visible yet"'
+            }
+        }
+    } elseif ($CategoryId -eq 'public_infrastructure') {
+        if (-not $Details.state) {
+            $questions += @{
+                id          = 'state'
+                label       = 'Which State are you located in?'
+                placeholder = 'e.g., Andhra Pradesh, Karnataka, Delhi'
+            }
+        }
+        if (-not $Details.district) {
+            $questions += @{
+                id          = 'district'
+                label       = 'Which District?'
+                placeholder = 'e.g., Guntur, Bengaluru Urban, Pune'
+            }
+        }
+        if (-not $Details.locality) {
+            $questions += @{
+                id          = 'locality'
+                label       = 'Which Municipality / Gram Panchayat & Ward or Locality?'
+                placeholder = 'e.g., Tenali Municipality, Ward 12 / Gandhi Nagar'
+            }
+        }
+    } elseif ($CategoryId -eq 'civic_services' -or $CategoryId -eq 'government_schemes') {
+        if (-not $Details.state) {
+            $questions += @{
+                id          = 'state'
+                label       = 'Which State does this service/application belong to?'
+                placeholder = 'e.g., Andhra Pradesh, Uttar Pradesh, Tamil Nadu'
+            }
+        }
+        if (-not $Details.district) {
+            $questions += @{
+                id          = 'district'
+                label       = 'Which District or Block/Municipality?'
+                placeholder = 'e.g., Visakhapatnam / Ward 4'
+            }
+        }
+    }
+
+    return $questions
+}
+
+function Invoke-VaksetuResolve {
     param(
         [string]$InputText,
-        [string]$Format = 'auto',
+        [string]$Category = 'auto',
+        [hashtable]$Context = @{},
         [string]$Language = 'en-IN'
     )
 
     if ([string]::IsNullOrWhiteSpace($InputText)) {
-        throw [System.ArgumentException]::new("Please provide some spoken or typed text first.")
+        throw [System.ArgumentException]::new('Please speak or type your civic problem first.')
     }
 
     $trimmed = $InputText.Trim()
@@ -141,311 +283,156 @@ function Invoke-VaksetuGenerate {
         throw [System.ArgumentException]::new("Input is too long ($($trimmed.Length) characters). Please keep it under 2000 characters.")
     }
 
-    $validFormats = @('auto', 'message', 'formal', 'checklist')
-    if ([string]::IsNullOrWhiteSpace($Format) -or ($validFormats -notcontains $Format.ToLower())) {
-        $Format = 'auto'
+    $db = Get-CivicDatabase
+    $validCategories = @('auto', 'student_services', 'government_schemes', 'civic_services', 'public_infrastructure')
+    $selectedCategory = if ([string]::IsNullOrWhiteSpace($Category) -or ($validCategories -notcontains $Category.ToLower())) {
+        'auto'
     } else {
-        $Format = $Format.ToLower()
+        $Category.ToLower()
     }
 
-    $cleaned = Clean-SpokenText -Text $trimmed
-    $lower = $trimmed.ToLower()
-    $intent = Detect-Intent -LowerText $lower
-    $timeHint = Extract-TimeHint -LowerText $lower
-    $amountHint = Extract-AmountHint -Text $trimmed
+    $details = Extract-ContextDetails -Text $trimmed -UserContext $Context
+    $scoredMatches = @(Search-CivicRecords -Database $db -InputText $trimmed -Category $selectedCategory -Details $details)
 
-    $effectiveFormat = $Format
-    if ($effectiveFormat -eq 'auto') {
-        if ($intent -eq 'complaint') {
-            $effectiveFormat = 'formal'
-        } elseif ($intent -eq 'checklist') {
-            $effectiveFormat = 'checklist'
-        } else {
-            $effectiveFormat = 'message'
-        }
+    $primaryEntry = $scoredMatches[0]
+    $primaryRec = $primaryEntry.record
+    $resolvedCategoryId = $primaryRec.categoryId
+    $catMeta = $db.categories | Where-Object { $_.id -eq $resolvedCategoryId } | Select-Object -First 1
+    $categoryName = if ($catMeta) { $catMeta.name } else { 'Civic Assistance' }
+
+    $followUps = @(Build-FollowUpQuestions -PrimaryRecordId $primaryRec.id -CategoryId $resolvedCategoryId -Details $details)
+
+    # Personalize authority & steps with verified user-provided context (without inventing data)
+    $locationParts = @()
+    if ($details.locality) { $locationParts += $details.locality }
+    if ($details.district) { $locationParts += "$($details.district) District" }
+    if ($details.state) { $locationParts += $details.state }
+    $locationLabel = ($locationParts -join ', ')
+
+    $authoritySummary = [string]$primaryRec.department
+    if ($resolvedCategoryId -eq 'public_infrastructure' -and $locationLabel) {
+        $authoritySummary = "Local Municipal Corporation / Municipality or Gram Panchayat Water & Engineering Wing covering $locationLabel (Fallback department: $($primaryRec.department))."
+    } elseif ($details.state -and $primaryRec.state -eq 'All India') {
+        $authoritySummary = "$($primaryRec.department) — $($details.state) State / District Office"
     }
 
-    $title = "Written Response"
-    $categoryLabel = "General Request"
-    $output = ""
-    $tips = @()
+    $steps = @()
+    if ($details.schemeName) {
+        $steps += "Selected scheme context: $($details.schemeName)."
+    }
+    if ($details.rejectionReason) {
+        $steps += "Reported portal remark: $($details.rejectionReason) — prioritize fixing this exact item first."
+    }
+    if ($details.isSecondYear -and $primaryRec.id -match 'scholarship') {
+        $steps += "Since this is a 2nd-year renewal/continuing student case, verify previous year promotion marks memo AND current year >=75% attendance submission by your college."
+    }
+    if ($locationLabel -and $resolvedCategoryId -eq 'public_infrastructure') {
+        $steps += "Target location for complaint registration: $locationLabel."
+    }
+    foreach ($s in $primaryRec.resolutionSteps) {
+        $steps += [string]$s
+    }
 
-    switch ($intent) {
-        'leave' {
-            $categoryLabel = "Leave / Absence Request"
-            $when = if ($timeHint) { $timeHint } else { "tomorrow" }
-            $reason = "due to personal reasons"
-            if ($lower -match '\b(sick|fever|unwell|cold|headache|doctor|health|bimar|tabiyat)\b') {
-                $reason = "as I am feeling unwell"
-            } elseif ($lower -match '\b(family|wedding|function|emergency|urgent|home)\b') {
-                $reason = "due to an urgent family matter"
-            }
+    # Combine unique required documents & verified links from matched records
+    $docsList = @()
+    foreach ($d in $primaryRec.requiredDocuments) {
+        $docsList += [string]$d
+    }
 
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Formal Leave Application"
-                $output = @"
-Subject: Leave Request for $when
+    $grievanceList = @()
+    foreach ($g in $primaryRec.grievanceProcedure) {
+        $grievanceList += [string]$g
+    }
 
-Dear Sir/Madam,
-
-I am writing to request leave for $when $reason. I will ensure my pending tasks are updated and will stay reachable on phone in case of anything urgent.
-
-Kindly grant me leave for $when.
-
-Thank you,
-[Your Name]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Leave Preparation Checklist"
-                $output = Format-ChecklistOutput -Title "Before Taking Leave ($when)" -Items @(
-                    "Send leave message to manager / teacher",
-                    "Hand over urgent tasks or status updates",
-                    "Set out-of-office or availability note if needed",
-                    "Follow up once back"
-                ) -Note "Original request: $cleaned"
-            } else {
-                $title = "Leave Message"
-                $output = "Hi, I won't be able to come in $when $reason. I'll make sure to catch up on any pending work once I'm back. Please let me know if anything urgent comes up. Thank you!"
-            }
-            $tips = @("Add your name or specific dates before sending.", "Switch to 'Formal' if emailing HR or a college office.")
-        }
-
-        'complaint' {
-            $categoryLabel = "Complaint / Service Issue"
-            $issueSummary = $cleaned.TrimEnd('.')
-            $when = if ($timeHint) { " since $timeHint" } else { "" }
-
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Formal Complaint Draft"
-                $output = @"
-Subject: Request to Resolve Service Issue
-
-Respected Sir/Madam,
-
-I would like to bring the following issue to your notice${when}:
-$issueSummary.
-
-This has been causing inconvenience, and I request you to please look into the matter and resolve it at the earliest. Please share a reference number or update once action is initiated.
-
-Location / Account Details: [Add address, phone, or consumer ID]
-
-Thank you,
-[Your Name]
-[Your Phone Number]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Complaint Action Checklist"
-                $output = Format-ChecklistOutput -Title "Steps to Report & Track Issue" -Items @(
-                    "Note exact details: $issueSummary",
-                    "Attach photo, bill, or order/consumer ID",
-                    "Submit complaint via helpline, WhatsApp, or portal",
-                    "Save the complaint/ticket reference number"
-                ) -Note "Follow up if unresolved within 48 hours."
-            } else {
-                $title = "Complaint Message"
-                $output = "Hello, I am facing an issue${when}: $issueSummary. Could you please look into this and help resolve it at the earliest? My details/ID: [Add ID or Address]. Thank you."
-            }
-            $tips = @("Fill in your address, order ID, or consumer number.", "Attach a screenshot or photo if sending on WhatsApp.")
-        }
-
-        'payment' {
-            $categoryLabel = "Payment Reminder"
-            $amountText = if ($amountHint) { " of $amountHint" } else { "" }
-            $whenText = if ($timeHint) { " (due $timeHint)" } else { "" }
-
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Formal Payment Reminder"
-                $output = @"
-Subject: Polite Payment Reminder$amountText
-
-Dear [Recipient Name],
-
-I hope you are doing well. This is a gentle reminder regarding the pending payment$amountText$whenText.
-
-Request Details: $cleaned
-
-Please let me know once the transfer is completed or if you need any additional details from my side.
-
-Best regards,
-[Your Name]
-[UPI ID / Bank Details]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Payment Follow-Up Checklist"
-                $output = Format-ChecklistOutput -Title "Payment Tracking Steps" -Items @(
-                    "Confirm pending amount$amountText",
-                    "Send polite reminder with UPI ID or invoice",
-                    "Verify receipt in bank/UPI app",
-                    "Send payment confirmation receipt"
-                ) -Note $cleaned
-            } else {
-                $title = "Polite Payment Reminder"
-                $output = "Hi [Name], hope you're doing well! Just a gentle reminder regarding the pending payment$amountText$whenText. Please let me know once done, or share if you need my UPI/account details again. Thank you!"
-            }
-            $tips = @("Add the recipient's name and your UPI ID or QR.", "Verify the amount before sending.")
-        }
-
-        'appointment' {
-            $categoryLabel = "Appointment / Schedule"
-            $whenText = if ($timeHint) { " for $timeHint" } else { "" }
-
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Appointment Request"
-                $output = @"
-Subject: Appointment / Meeting Request$whenText
-
-Dear [Name],
-
-I am writing to request or confirm an appointment$whenText regarding: $cleaned.
-
-Please let me know if this timing works for you or suggest an alternative slot that is convenient.
-
-Regards,
-[Your Name]
-[Phone Number]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Meeting / Appointment Prep"
-                $output = Format-ChecklistOutput -Title "Appointment Checklist$whenText" -Items @(
-                    "Confirm date, time, and location/link",
-                    "Carry required ID, documents, or notes",
-                    "Leave 15 minutes early / test call link",
-                    "Send confirmation message beforehand"
-                ) -Note $cleaned
-            } else {
-                $title = "Appointment Message"
-                $output = "Hi [Name], I'd like to schedule/confirm our meeting$whenText ($cleaned). Please let me know if this works for you or what time suits you best. Thanks!"
-            }
-            $tips = @("Specify exact time (e.g., 4:30 PM) before sending.")
-        }
-
-        'checklist' {
-            $categoryLabel = "Checklist / Action List"
-            $items = Split-ListItems -Text $cleaned
-            if ($items.Count -eq 0) {
-                $items = @($cleaned)
-            }
-
-            if ($effectiveFormat -eq 'message') {
-                $title = "Shareable List Message"
-                $bulletLines = ($items | ForEach-Object { "- $_" }) -join "`n"
-                $output = "Hi, here is the list:`n$bulletLines`n`nPlease let me know if anything else needs to be added."
-            } elseif ($effectiveFormat -eq 'formal') {
-                $title = "Structured Item Summary"
-                $bulletLines = ($items | ForEach-Object { "- $_" }) -join "`n"
-                $output = "Subject: Action & Item List`n`nHello,`n`nPlease find the required items listed below:`n$bulletLines`n`nThank you,`n[Your Name]"
-            } else {
-                $title = "Ready-to-Use Checklist"
-                $output = Format-ChecklistOutput -Title "Action Checklist ($($items.Count) items)" -Items $items -Note ""
-            }
-            $tips = @("Tap Copy to paste directly into WhatsApp, Notes, or Keep.")
-        }
-
-        'delay' {
-            $categoryLabel = "Delay / Running Late Update"
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Delay Notification"
-                $output = @"
-Subject: Running Slightly Behind Schedule
-
-Dear [Name],
-
-I apologize for the inconvenience, but I am running a little late ($cleaned). I will reach as soon as possible and keep you updated.
-
-Thank you for your patience,
-[Your Name]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Quick Update Steps"
-                $output = Format-ChecklistOutput -Title "Delay Update" -Items @(
-                    "Inform the person waiting right away",
-                    "Share updated ETA",
-                    "Send quick message upon arrival"
-                ) -Note $cleaned
-            } else {
-                $title = "Quick Delay Update"
-                $output = "Hi [Name], sorry for the delay — I'm on my way ($cleaned). Will reach as soon as possible. Thanks for waiting!"
-            }
-            $tips = @("Add your estimated arrival time (e.g., 'in 15 mins').")
-        }
-
-        'greeting' {
-            $categoryLabel = "Greeting / Note"
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Warm Note / Greeting"
-                $output = @"
-Subject: Warm Wishes & Note
-
-Dear [Name],
-
-$cleaned.
-
-Wishing you all the very best!
-
-Warm regards,
-[Your Name]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Note Summary"
-                $output = Format-ChecklistOutput -Title "Greeting / Event Notes" -Items @(
-                    $cleaned,
-                    "Personalize with recipient's name",
-                    "Send via WhatsApp or Email"
-                ) -Note ""
-            } else {
-                $title = "Friendly Greeting Message"
-                $output = "Hi [Name]! $cleaned. Wishing you a wonderful time ahead!"
-            }
-            $tips = @("Personalize '[Name]' before sending.")
-        }
-
-        default {
-            $categoryLabel = "Smart Draft"
-            $sentences = [regex]::Split($cleaned, '(?<=[.!?])\s+') | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-            if ($sentences.Count -eq 0) { $sentences = @($cleaned) }
-
-            if ($effectiveFormat -eq 'formal') {
-                $title = "Polished Formal Draft"
-                $body = ($sentences -join " ")
-                if ($body -notmatch '[.!?]$') { $body += "." }
-                $output = @"
-Subject: Regarding Your Request
-
-Dear Sir/Madam,
-
-$body
-
-Please let me know if any additional information is needed from my side.
-
-Thank you,
-[Your Name]
-"@
-            } elseif ($effectiveFormat -eq 'checklist') {
-                $title = "Action Summary"
-                $items = Split-ListItems -Text $cleaned
-                if ($items.Count -le 1) {
-                    $items = @($cleaned, "Review details and confirm recipient", "Send or save for follow-up")
+    $linksMap = @{}
+    $linksList = @()
+    foreach ($m in $scoredMatches) {
+        foreach ($lnk in $m.record.officialLinks) {
+            if (-not $linksMap.ContainsKey($lnk.url)) {
+                $linksMap[$lnk.url] = $true
+                $linksList += @{
+                    label    = [string]$lnk.label
+                    url      = [string]$lnk.url
+                    verified = [bool]$lnk.verified
                 }
-                $output = Format-ChecklistOutput -Title "Action Steps" -Items $items -Note ""
-            } else {
-                $title = "Polished Message"
-                $body = ($sentences -join " ")
-                if ($body -notmatch '[.!?]$') { $body += "." }
-                $output = "Hi, $body Please let me know what you think. Thanks!"
             }
-            $tips = @("Try switching between Message, Formal, and Checklist to reshape this draft.")
         }
     }
+
+    $matchedOut = @()
+    foreach ($m in $scoredMatches) {
+        $r = $m.record
+        $matchedOut += @{
+            id                     = [string]$r.id
+            title                  = [string]$r.title
+            categoryId             = [string]$r.categoryId
+            dataLabel              = [string]$r.dataLabel
+            state                  = [string]$r.state
+            department             = [string]$r.department
+            eligibility            = @($r.eligibility | ForEach-Object { [string]$_ })
+            requiredDocuments      = @($r.requiredDocuments | ForEach-Object { [string]$_ })
+            commonRejectionReasons = @($r.commonRejectionReasons | ForEach-Object { [string]$_ })
+            localAuthorityExamples = if ($r.localAuthorityExamples) { @($r.localAuthorityExamples | ForEach-Object { [string]$_ }) } else { @() }
+            officialLinks          = @($r.officialLinks | ForEach-Object { @{ label = [string]$_.label; url = [string]$_.url; verified = [bool]$_.verified } })
+            matchScore             = [int]$m.score
+        }
+    }
+
+    $problemSummary = "$($primaryRec.title)"
+    if ($locationLabel) {
+        $problemSummary += " ($locationLabel)"
+    } elseif ($details.state) {
+        $problemSummary += " ($($details.state))"
+    }
+
+    $copyLines = @(
+        "VAKSETU - Civic Resolution Plan",
+        "Problem Identified: $problemSummary",
+        "Category: $categoryName",
+        "Relevant Authority: $authoritySummary",
+        "",
+        "Resolution Steps:"
+    )
+    for ($i = 0; $i -lt $steps.Count; $i++) {
+        $copyLines += "$($i + 1). $($steps[$i])"
+    }
+    $copyLines += ""
+    $copyLines += "Required Documents / Details:"
+    foreach ($doc in $docsList) {
+        $copyLines += "- $doc"
+    }
+    $copyLines += ""
+    $copyLines += "Grievance & Escalation:"
+    foreach ($g in $grievanceList) {
+        $copyLines += "- $g"
+    }
+    $copyLines += ""
+    $copyLines += "Verified Official Portals:"
+    foreach ($l in $linksList) {
+        $copyLines += "- $($l.label): $($l.url)"
+    }
+    $copyLines += ""
+    $copyLines += "Note: Demonstration guidance powered by Vaksetu local civic database. Vaksetu does not check private government status."
 
     return @{
-        ok = $true
-        title = $title
-        category = $categoryLabel
-        intent = $intent
-        format = $effectiveFormat
-        language = $Language
-        cleanedInput = $cleaned
-        output = $output.Trim()
-        tips = $tips
+        ok                = $true
+        disclaimer        = [string]$db.metadata.disclaimer
+        language          = $Language
+        problem           = @{
+            categoryId       = $resolvedCategoryId
+            categoryName     = $categoryName
+            summary          = $problemSummary
+            extractedDetails = $details
+        }
+        followUpQuestions = $followUps
+        matchedRecords    = $matchedOut
+        resolutionPlan    = @{
+            authoritySummary   = $authoritySummary
+            steps              = $steps
+            requiredDocuments  = $docsList
+            grievanceEscalation = $grievanceList
+            officialLinks      = $linksList
+        }
+        copyableSummary   = ($copyLines -join "`n")
     }
 }

@@ -1,5 +1,6 @@
 param(
-    [int]$Port = 8080
+    [int]$Port = $(if ($env:PORT) { [int]$env:PORT } else { 8080 }),
+    [string]$BindHost = $(if ($env:VAKSETU_HOST) { $env:VAKSETU_HOST } else { '127.0.0.1' })
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +23,17 @@ function Get-MimeType {
         '.ico'  { return 'image/x-icon' }
         default { return 'application/octet-stream' }
     }
+}
+
+function ConvertTo-Hashtable {
+    param([object]$Obj)
+    $map = @{}
+    if ($null -eq $Obj) { return $map }
+    if ($Obj -is [hashtable]) { return $Obj }
+    foreach ($prop in $Obj.PSObject.Properties) {
+        $map[$prop.Name] = $prop.Value
+    }
+    return $map
 }
 
 function Send-HttpResponse {
@@ -61,7 +73,7 @@ function Send-JsonResponse {
         [object]$Payload
     )
 
-    $json = $Payload | ConvertTo-Json -Depth 6 -Compress
+    $json = $Payload | ConvertTo-Json -Depth 10 -Compress
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
     Send-HttpResponse -Stream $Stream -StatusCode $StatusCode -StatusText $StatusText -ContentType 'application/json; charset=utf-8' -BodyBytes $bytes
 }
@@ -118,6 +130,11 @@ function Read-HttpRequest {
 
     $bodyText = ""
     if ($headers.ContainsKey('content-length')) {
+        if ($headers.ContainsKey('expect') -and $headers['expect'] -match '100-continue') {
+            $continueBytes = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 100 Continue`r`n`r`n")
+            $Stream.Write($continueBytes, 0, $continueBytes.Length)
+            $Stream.Flush()
+        }
         $contentLength = 0
         if ([int]::TryParse($headers['content-length'], [ref]$contentLength) -and $contentLength -gt 0) {
             if ($contentLength -gt 1048576) {
@@ -142,16 +159,27 @@ function Read-HttpRequest {
     }
 }
 
-$listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $Port)
+$ipAddr = if ($BindHost -eq '0.0.0.0') {
+    [System.Net.IPAddress]::Any
+} else {
+    [System.Net.IPAddress]::Parse($BindHost)
+}
+
+$listener = New-Object System.Net.Sockets.TcpListener($ipAddr, $Port)
 $listener.Start()
 
-Write-Host "Vaksetu server running at http://localhost:$Port"
+Write-Host "Vaksetu Civic Server running at http://${BindHost}:${Port}"
 Write-Host "Serving frontend from: $FrontendDir"
 Write-Host "Press Ctrl+C to stop."
 
 try {
     while ($true) {
+        if (-not $listener.Pending()) {
+            Start-Sleep -Milliseconds 25
+            continue
+        }
         $client = $listener.AcceptTcpClient()
+        $stream = $null
         try {
             $stream = $client.GetStream()
             $req = Read-HttpRequest -Stream $stream
@@ -167,17 +195,27 @@ try {
             if ($req.Method -eq 'GET' -and $req.Path -eq '/api/health') {
                 Send-JsonResponse -Stream $stream -StatusCode 200 -StatusText 'OK' -Payload @{
                     ok      = $true
-                    service = 'vaksetu-backend'
-                    version = '1.0.0'
+                    service = 'vaksetu-civic-backend'
+                    version = '2.0.0'
                 }
                 continue
             }
 
-            if ($req.Method -eq 'POST' -and $req.Path -eq '/api/generate') {
+            if ($req.Method -eq 'GET' -and $req.Path -eq '/api/categories') {
+                $db = Get-CivicDatabase
+                Send-JsonResponse -Stream $stream -StatusCode 200 -StatusText 'OK' -Payload @{
+                    ok         = $true
+                    disclaimer = [string]$db.metadata.disclaimer
+                    categories = $db.categories
+                }
+                continue
+            }
+
+            if ($req.Method -eq 'POST' -and ($req.Path -eq '/api/resolve' -or $req.Path -eq '/api/generate')) {
                 if ([string]::IsNullOrWhiteSpace($req.Body)) {
                     Send-JsonResponse -Stream $stream -StatusCode 400 -StatusText 'Bad Request' -Payload @{
                         ok    = $false
-                        error = 'Request body cannot be empty. Please speak or type a request.'
+                        error = 'Please speak or type your civic problem first.'
                     }
                     continue
                 }
@@ -194,10 +232,11 @@ try {
 
                 try {
                     $inputText = if ($null -ne $data.text) { [string]$data.text } else { '' }
-                    $format    = if ($null -ne $data.format) { [string]$data.format } else { 'auto' }
+                    $category  = if ($null -ne $data.category) { [string]$data.category } else { 'auto' }
                     $language  = if ($null -ne $data.language) { [string]$data.language } else { 'en-IN' }
+                    $ctxMap    = ConvertTo-Hashtable -Obj $data.context
 
-                    $result = Invoke-VaksetuGenerate -InputText $inputText -Format $format -Language $language
+                    $result = Invoke-VaksetuResolve -InputText $inputText -Category $category -Context $ctxMap -Language $language
                     Send-JsonResponse -Stream $stream -StatusCode 200 -StatusText 'OK' -Payload $result
                 } catch [System.ArgumentException] {
                     Send-JsonResponse -Stream $stream -StatusCode 400 -StatusText 'Bad Request' -Payload @{
@@ -207,7 +246,7 @@ try {
                 } catch {
                     Send-JsonResponse -Stream $stream -StatusCode 500 -StatusText 'Internal Server Error' -Payload @{
                         ok    = $false
-                        error = 'Something went wrong while generating your response. Please try again.'
+                        error = 'Something went wrong while resolving your civic request. Please try again.'
                     }
                 }
                 continue
@@ -215,9 +254,8 @@ try {
 
             if ($req.Method -eq 'GET') {
                 $relativePath = if ($req.Path -eq '/') { 'index.html' } else { $req.Path.TrimStart('/') }
-                $relativePath = $relativePath -replace '/', '\'
+                $relativePath = $relativePath -replace '/', [System.IO.Path]::DirectorySeparatorChar
 
-                # Prevent directory traversal
                 if ($relativePath.Contains('..')) {
                     Send-JsonResponse -Stream $stream -StatusCode 403 -StatusText 'Forbidden' -Payload @{
                         ok    = $false
